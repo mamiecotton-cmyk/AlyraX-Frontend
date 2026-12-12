@@ -51,7 +51,7 @@ export function formatCompanionMemory(memory?: CompanionMemory | null, userName?
 
   return [
     userName ? `User's first name: ${userName} (use only this name — never their full name)` : '',
-    memory.summary ? `Last chat memory: ${memory.summary}` : '',
+    memory.summary ? `Your memory of this person and your past conversations: ${memory.summary}` : '',
     memory.lastUserMessage ? `Last thing the user asked for: ${memory.lastUserMessage}` : '',
     memory.lastAssistantMessage ? `Last companion direction: ${memory.lastAssistantMessage}` : '',
   ].filter(Boolean).join('\n');
