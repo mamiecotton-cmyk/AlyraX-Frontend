@@ -9,7 +9,12 @@ import {
   normalizeFacts,
   shouldAskUserNamePronunciation,
 } from '@/lib/companion-facts';
-import { getUserDisplayName } from '@/lib/companion-memory';
+import {
+  formatCompanionMemory,
+  getCompanionMemory,
+  getUserDisplayName,
+} from '@/lib/companion-memory';
+import { saveCompanionMemory } from '@/lib/companion-memory-server';
 import { getUserGenderContext } from '@/lib/user-context';
 import { getPlatonicPersonaPrompt, isPlatonicPersona } from '@/lib/persona-modes';
 
@@ -202,6 +207,7 @@ function buildSystemPrompt(
   clientTime?: string,
   clientDay?: string,
   shouldAskNamePronunciation = false,
+  memoryBlock = '',
 ): string {
   const userName = relationship?.companion_nickname || '';
   const companionName = relationship?.nickname || archetype.name;
@@ -310,7 +316,7 @@ PHOTO SENDING (CRITICAL — FOLLOW EXACTLY):
 - Example: "Straight out of Brooklyn, just how you asked. [SEND_SELFIE: waist-up portrait, white tank top, leaning against a building, NYC street at night, relaxed confident expression]"
 
 MEMORY AND CONTINUITY:
-- Never claim you remember, discussed, planned, promised, or worked on something unless it appears in the recent chat history or saved facts.
+- Never claim you remember, discussed, planned, promised, or worked on something unless it appears in the recent chat history, your memory of this person, or saved facts.
 - If you are unsure whether something happened before, present it as a new thought, not as a memory.
 - Do not invent shared history, projects, apps, plans, promises, or past conversations.
 
@@ -332,6 +338,7 @@ SAFETY AND CRISIS:
 - If the user talks about extreme violence, killing, torture, serious assault, or weapons, de-escalate warmly and firmly. Acknowledge the feeling without endorsing the action, encourage stepping away, cooling down, contacting someone safe, or getting emergency help. Do not provide plans, tactics, instructions, or encouragement.
 - If the user mentions drunk driving or driving while high/impaired, discourage it with protective warmth, not judgment. Tell them you want them alive and safe; ask them to stop, pull over if already driving, give keys to someone sober, call a ride, or contact emergency services if needed.
 
+${memoryBlock ? `\nYOUR MEMORY OF THIS PERSON:\n${memoryBlock}\n` : ''}
 ${factsBlock}
 
 ${isPlatonic ? `MEDIA AWARENESS:
@@ -472,7 +479,7 @@ export async function POST(req: NextRequest) {
 
     const { data: companionForPersona } = await supabase
       .from('companions')
-      .select('prompt_used, personas(name, tagline, system_prompt)')
+      .select('id, prompt_used, personas(name, tagline, system_prompt)')
       .eq('user_id', user.id)
       .eq('archetype_id', archetype_id)
       .maybeSingle();
@@ -529,6 +536,13 @@ export async function POST(req: NextRequest) {
 
     const facts = await loadCompanionFacts(supabase, user.id, archetype_id);
     const userDisplayName = getUserDisplayName(user.user_metadata, user.email);
+    // Memory is keyed by companion row id (the same key the call flow uses);
+    // fall back to the archetype so text-only companions still accumulate memory.
+    const companionKey = companionForPersona?.id || archetype_id;
+    const memoryBlock = formatCompanionMemory(
+      getCompanionMemory(user.user_metadata, companionKey),
+      userDisplayName,
+    );
     const shouldAskNamePronunciation = shouldAskUserNamePronunciation(
       relationship?.companion_nickname || userDisplayName,
       facts
@@ -544,6 +558,7 @@ export async function POST(req: NextRequest) {
       typeof client_time === 'string' ? client_time : undefined,
       typeof client_day === 'string' ? client_day : undefined,
       shouldAskNamePronunciation,
+      memoryBlock,
     );
 
     if (!OPENROUTER_API_KEY) {
@@ -595,6 +610,25 @@ export async function POST(req: NextRequest) {
     if (companionMsgError) throw companionMsgError;
 
     after(() => updateFactsAfterChat(user.id, archetype, message, cleanedText));
+
+    // Keep the companion's memory note current without slowing the reply:
+    // this runs after the response, and the stored note is only rewritten
+    // on the first exchange and every 8th user message after that. The
+    // note is loaded into the system prompt on every send (memoryBlock).
+    after(() => saveCompanionMemory(
+      { id: user.id, user_metadata: user.user_metadata },
+      companionKey,
+      [
+        ...recentHistory,
+        { role: 'user', content: message },
+        { role: 'assistant', content: cleanedText },
+      ],
+      {
+        mode: 'text',
+        refreshSummary: (conversation.message_count ?? 0) % 8 === 0,
+        companionName: effectivePersonaName || archetype.name,
+      },
+    ));
 
     // If selfie requested — create a generating placeholder message
     let mediaMsg = null;
