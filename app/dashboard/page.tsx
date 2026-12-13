@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase';
 import Sidebar from '@/components/Sidebar';
 import ArchetypeCard from '@/components/ArchetypeCard';
-import { archetypes } from '@/lib/archetypes';
+import { launchArchetypes } from '@/lib/archetypes';
 import dynamic from 'next/dynamic';
 import { vapi } from '@/lib/vapi';
 import { getCompanionMemory, getUserDisplayName, type CompanionMemory } from '@/lib/companion-memory';
@@ -47,8 +47,8 @@ export default function DashboardPage() {
   const [archetypeVideos, setArchetypeVideos] = useState<Record<string, string>>({});
 
   const displayArchetypes = useMemo(() => {
-    if (filter === 'all') return archetypes;
-    return archetypes.filter((a) => a.gender === filter);
+    if (filter === 'all') return launchArchetypes;
+    return launchArchetypes.filter((a) => a.gender === filter);
   }, [filter]);
 
   useEffect(() => {
@@ -140,7 +140,7 @@ export default function DashboardPage() {
             </div>
             <span style={{ color: '#ccc' }}>—</span>
             <div style={{ fontSize: '14px', color: '#0a0a0a' }}>
-              {archetypes.length} Archetypes
+              {launchArchetypes.length} Archetypes
             </div>
           </div>
 
