@@ -4,7 +4,7 @@ import { useState, useMemo, Suspense, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Sidebar from '@/components/Sidebar';
 import ArchetypeCard from '@/components/ArchetypeCard';
-import { archetypes } from '@/lib/archetypes';
+import { launchArchetypes } from '@/lib/archetypes';
 
 type Filter = 'all' | 'M' | 'F';
 
@@ -25,7 +25,7 @@ function ArchiveContent() {
   }, []);
 
   const filtered = useMemo(() => {
-    let pool = archetypes;
+    let pool = launchArchetypes;
     if (filter !== 'all') pool = pool.filter((a) => a.gender === filter);
     if (search.trim()) {
       const q = search.toLowerCase();
@@ -72,7 +72,7 @@ function ArchiveContent() {
             The Archive — All Archetypes
           </div>
           <div style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', letterSpacing: '0.2em', color: 'var(--ivory-muted)', textTransform: 'uppercase' }}>
-            {filtered.length} / 20 Dossiers
+            {filtered.length} / {launchArchetypes.length} Dossiers
           </div>
         </header>
 
@@ -109,7 +109,7 @@ function ArchiveContent() {
                     transition: 'all 0.15s',
                   }}
                 >
-                  {f === 'all' ? '◉ All 20' : f === 'M' ? '△ The Men' : '▽ The Women'}
+                  {f === 'all' ? `◉ All ${launchArchetypes.length}` : f === 'M' ? '△ The Men' : '▽ The Women'}
                 </button>
               ))}
             </div>
