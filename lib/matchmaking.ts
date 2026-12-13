@@ -1,4 +1,4 @@
-import { archetypes, type Archetype } from './archetypes';
+import { launchArchetypes, type Archetype } from './archetypes';
 
 export type PersonalityVector = [number, number, number, number, number];
 
@@ -29,8 +29,8 @@ function cosineSimilarity(a: PersonalityVector, b: PersonalityVector): number {
 }
 
 /**
- * Match a user's personality vector against all archetypes.
- * Returns all 20 archetypes ranked by similarity, highest first.
+ * Match a user's personality vector against the public launch archetypes.
+ * Returns the launch archetypes ranked by similarity, highest first.
  *
  * @param userVector  5-dim vector from Pulse Quiz answers
  * @param gender      Optional filter: 'M' | 'F' | undefined (both)
@@ -40,8 +40,8 @@ export function matchArchetypes(
   gender?: 'M' | 'F',
 ): MatchResult[] {
   const pool = gender
-    ? archetypes.filter((a) => a.gender === gender)
-    : archetypes;
+    ? launchArchetypes.filter((a) => a.gender === gender)
+    : launchArchetypes;
 
   const scored = pool.map((archetype) => ({
     archetype,
