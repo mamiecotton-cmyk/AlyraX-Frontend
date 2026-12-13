@@ -3,7 +3,7 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: 'AlyraX — Private Archive',
-  description: 'A premium AI companion platform. 20 archetypes. One perfect match.',
+  description: 'A premium AI companion platform. Four archetypes. One perfect match.',
 };
 
 export const viewport: Viewport = {
