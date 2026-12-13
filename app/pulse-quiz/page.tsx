@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { quizAnswersToVector, matchArchetypes } from '@/lib/matchmaking';
+import { launchArchetypes } from '@/lib/archetypes';
 import type { PersonalityVector } from '@/lib/matchmaking';
 import Sidebar from '@/components/Sidebar';
 
@@ -221,7 +222,7 @@ export default function PulseQuizPage() {
                       {g === 'M' ? 'The Men' : 'The Women'}
                     </div>
                     <div style={{ fontFamily: 'var(--font-mono)', fontSize: '8px', letterSpacing: '0.2em', textTransform: 'uppercase', color: 'var(--ivory-muted)' }}>
-                      10 Archetypes
+                      {launchArchetypes.filter((a) => a.gender === g).length} Archetypes
                     </div>
                   </button>
                 ))}
@@ -296,7 +297,7 @@ export default function PulseQuizPage() {
                 The archive found your frequency.
               </div>
               <div style={{ fontSize: '13px', color: 'var(--ivory-muted)', textAlign: 'center', marginBottom: '32px' }}>
-                Add any to your collection or browse all 20 archetypes.
+                Add any to your collection or browse all {launchArchetypes.length} launch archetypes.
               </div>
 
               {/* Match cards */}
@@ -377,7 +378,7 @@ export default function PulseQuizPage() {
                   className="btn-ghost"
                   style={{ flex: 1, justifyContent: 'center', padding: '12px' }}
                 >
-                  ◈ Browse All 20
+                  ◈ Browse All {launchArchetypes.length}
                 </button>
                 <button
                   onClick={() => router.push('/onboarding')}
