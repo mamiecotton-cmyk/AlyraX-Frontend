@@ -2,7 +2,7 @@
 
 import { type ChangeEvent, type ReactNode, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { archetypes } from '@/lib/archetypes';
+import { archetypes, launchArchetypes } from '@/lib/archetypes';
 import { createClient } from '@/lib/supabase';
 import { resolveGeneratedImageResponse, type GeneratedImageResult } from '@/lib/image-generation-client';
 
@@ -378,7 +378,7 @@ export default function OnboardingPage() {
 
             {companionMode === 'roster' ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {archetypes.map((archetype) => (
+                {launchArchetypes.map((archetype) => (
                   <button
                     key={archetype.id}
                     type="button"
